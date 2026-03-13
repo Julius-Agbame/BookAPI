@@ -1,16 +1,20 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using AutoMapper;
 using BookAPI.Data;
+using BookAPI.Dtos;
 using BookAPI.Models;
 
 namespace BookAPI.Services;
 
-public class BookApiService : IBookAPIRepo
+public class BookApiService : IBookApiRepo
 {
     private readonly BookContext _context;
+    private readonly IMapper _mapper;
 
-    public BookApiService(BookContext context)
+    public BookApiService(BookContext context,  IMapper mapper)
     {
         _context = context;
+        _mapper = mapper;
     }
     
     public bool SaveChanges()
@@ -18,9 +22,9 @@ public class BookApiService : IBookAPIRepo
        return _context.SaveChanges() >= 0;
     }
 
-    public IEnumerable<Book> GetAllBooks()
+    public  IQueryable<Book> GetAllBooks()
     {
-        return _context.Books.ToList();
+        return  _context.Books.AsQueryable();
     }
 
 
@@ -61,5 +65,28 @@ public class BookApiService : IBookAPIRepo
             throw new ArgumentNullException(nameof(book));
         }
         _context.Books.Remove(book);
+    }
+
+    public IEnumerable<BookReadDto> GetBookByOwnerId(int ownerId)
+    {
+        var books = _context.Books.AsEnumerable()
+            .Where(b => b.CreatedByUserId == ownerId)
+            .ToList();
+        return _mapper.Map<IEnumerable<BookReadDto>>(books);
+            
+    }
+
+    public void UpdateBookByOwnerId(int id, int ownerId, BookUpdateDto updateDto)
+    {
+        var bookToUpdate =  _context.Books.FirstOrDefault(b => b.id == id);
+        if (bookToUpdate == null)
+        {
+            throw new ArgumentNullException(nameof(updateDto));
+        }
+        if(bookToUpdate.CreatedByUserId != ownerId)
+            throw new ArgumentException("You cannot update book by other user");
+        _mapper.Map(updateDto, bookToUpdate);
+        _context.SaveChanges();
+        
     }
 }

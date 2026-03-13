@@ -10,5 +10,6 @@ public class BookProfile : Profile
     {
         CreateMap<CreateBookDto, Book>();
         CreateMap<Book, BookReadDto>();
+        CreateMap<BookUpdateDto, Book>();
     }
 }

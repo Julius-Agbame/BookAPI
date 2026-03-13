@@ -13,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<IBookAPIRepo, BookApiService>();
+builder.Services.AddScoped<IBookApiRepo, BookApiService>();
 builder.Services.AddControllers();
 builder.Configuration.AddUserSecrets<Program>();
 
@@ -34,6 +34,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<ITokenService,  TokenService>();
+builder.Services.AddMemoryCache();
 
 
 builder.Services.AddAuthentication(options =>
